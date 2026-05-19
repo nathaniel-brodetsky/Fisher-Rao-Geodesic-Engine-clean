@@ -1,0 +1,117 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.backends.legacy:build"
+
+[project]
+name            = "fisher-rao-geodesic-engine"
+version         = "0.1.0"
+description     = "Information-geometric portfolio optimization on Riemannian statistical manifolds"
+readme          = "README.md"
+license         = { text = "MIT" }
+requires-python = ">=3.11"
+
+keywords = [
+    "quantitative-finance",
+    "information-geometry",
+    "riemannian-manifold",
+    "fisher-information",
+    "geodesic",
+    "portfolio-optimization",
+    "regime-detection",
+    "jax",
+]
+
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Financial and Insurance Industry",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Office/Business :: Financial :: Investment",
+    "Topic :: Scientific/Engineering :: Mathematics",
+    "Typing :: Typed",
+]
+
+dependencies = [
+    # JAX core — pin minor to prevent silent API breakage
+    "jax>=0.4.30,<0.5",
+    "jaxlib>=0.4.30,<0.5",
+    # Scientific computing
+    "numpy>=1.26,<3.0",
+    "scipy>=1.13,<2.0",
+]
+
+[project.optional-dependencies]
+gpu = [
+    # Replace jax[cpu] with jax[cuda12] for NVIDIA GPU acceleration.
+    # Install separately: pip install -U "jax[cuda12]" -f https://storage.googleapis.com/jax-releases/jax_cuda_releases.html
+]
+
+dev = [
+    "pytest>=8.0",
+    "pytest-benchmark>=4.0",
+    "hypothesis>=6.100",
+    "mypy>=1.9",
+    "ruff>=0.4",
+    "black>=24.0",
+    "isort>=5.13",
+    "pre-commit>=3.7",
+    "ipykernel>=6.29",
+    "matplotlib>=3.9",      # For geodesic visualization
+]
+
+[tool.setuptools.packages.find]
+where   = ["."]
+include = ["manifold*", "solvers*", "signals*", "execution*"]
+
+# ── Type Checking ─────────────────────────────────────────────────────────────
+[tool.mypy]
+python_version         = "3.11"
+strict                 = true
+warn_return_any        = true
+warn_unused_configs    = true
+disallow_untyped_defs  = true
+disallow_any_generics  = true
+ignore_missing_imports = true   # JAX stubs are incomplete
+
+# ── Linting ───────────────────────────────────────────────────────────────────
+[tool.ruff]
+target-version = "py311"
+line-length    = 99
+select = [
+    "E",   # pycodestyle errors
+    "W",   # pycodestyle warnings
+    "F",   # pyflakes
+    "I",   # isort
+    "N",   # pep8-naming
+    "UP",  # pyupgrade
+    "B",   # flake8-bugbear
+    "SIM", # flake8-simplify
+    "ANN", # flake8-annotations
+]
+ignore = [
+    "ANN101",  # Missing type annotation for self
+    "ANN102",  # Missing type annotation for cls
+    "B008",    # Do not perform function calls in default arguments
+]
+
+[tool.ruff.per-file-ignores]
+"**/__init__.py" = ["F401"]
+
+# ── Testing ───────────────────────────────────────────────────────────────────
+[tool.pytest.ini_options]
+testpaths    = ["tests"]
+addopts      = "-v --tb=short"
+filterwarnings = [
+    "ignore::DeprecationWarning:jax",
+]
+
+# ── Formatting ────────────────────────────────────────────────────────────────
+[tool.black]
+line-length    = 99
+target-version = ["py311"]
+
+[tool.isort]
+profile     = "black"
+line_length = 99
